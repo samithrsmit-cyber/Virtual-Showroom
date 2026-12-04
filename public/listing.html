@@ -38,6 +38,21 @@
       <ul id="features" class="features"></ul>
 
       <p class="hint small">Price and material confirmed by the seller. Description drafted with AI help and approved by the seller.</p>
+
+      <section id="voice" class="voice" aria-labelledby="voice-h" hidden>
+        <h3 id="voice-h">Ask the Showroom <span lang="hi">· शोरूम से पूछें</span></h3>
+        <p class="hint small">Voice answers use only this listing. This app does not record or store audio. Your voice is sent to Google Gemini only while a call is on.</p>
+        <p class="hint small" lang="hi">जवाब सिर्फ़ इसी लिस्टिंग से। यह ऐप आवाज़ रिकॉर्ड या सेव नहीं करता।</p>
+        <p id="voice-sample" class="banner sample" hidden>
+          <strong>SAMPLE MODE.</strong> No AI. Your browser reads a fixed answer built from this listing.
+          <span lang="hi">सैंपल मोड: AI नहीं।</span>
+        </p>
+        <button id="voice-en" class="btn primary" type="button">🎙 Ask in English</button>
+        <button id="voice-hi" class="btn primary" type="button" lang="hi">🎙 हिंदी में पूछें</button>
+        <button id="voice-hangup" class="btn danger big" type="button" hidden>Hang up · कॉल बंद करें</button>
+        <p id="voice-status" class="voice-status" role="status" aria-live="polite"></p>
+        <p id="voice-caption" class="voice-caption" aria-live="polite"></p>
+      </section>
     </article>
   </main>
 </body>

@@ -1,3 +1,6 @@
+// Imported first so its 'listing:loaded' listener exists before the listing can load.
+import './listing-voice.js';
+
 const $ = (id) => document.getElementById(id);
 
 // Everything is assigned via textContent so seller/AI text is never parsed as HTML.
@@ -44,6 +47,7 @@ async function load() {
     );
     $('sample-note').hidden = l.draftSource !== 'sample';
     status.hidden = true;
+    document.dispatchEvent(new CustomEvent('listing:loaded', { detail: l }));
     $('listing').hidden = false;
   } catch {
     status.textContent = 'Could not load this listing. Check your connection.';

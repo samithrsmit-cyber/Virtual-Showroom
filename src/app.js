@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { detectImage, MAX_IMAGE_BYTES, mimeForExt } from './image.js';
 import { createStore } from './store.js';
 import { validateApproval } from './validate.js';
+import { createRateLimiter, createVoice, VoiceError } from './voice.js';
 
 const PUBLIC_DIR = fileURLToPath(new URL('../public/', import.meta.url));
 const MAX_JSON_BYTES = 32 * 1024;
@@ -19,7 +20,10 @@ const STATIC_TYPES = {
 
 const SECURITY_HEADERS = {
   'content-security-policy':
-    "default-src 'self'; img-src 'self' blob:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+    "default-src 'self'; img-src 'self' blob:; style-src 'self'; script-src 'self'; " +
+    "connect-src 'self' wss://generativelanguage.googleapis.com; " +
+    "object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+  'permissions-policy': 'microphone=(self), camera=(), geolocation=(), payment=()',
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'no-referrer',
 };
@@ -82,9 +86,16 @@ function publicListing(l) {
   };
 }
 
-// options: { drafter, dataDir, log }
-export async function createApp({ drafter, dataDir, log = console }) {
+const VOICE_ERRORS = {
+  bad_lang: 'Choose English or Hindi.',
+  token_failed: 'Voice is unavailable right now. Try again in a moment.',
+};
+
+// options: { drafter, voice, voiceLimiter, dataDir, log }
+export async function createApp({ drafter, voice, voiceLimiter, dataDir, log = console }) {
   const store = await createStore(dataDir);
+  voice ??= createVoice({ sampleMode: true });
+  const allowVoice = voiceLimiter ?? createRateLimiter();
 
   async function serveStatic(pathname, res) {
     const rel = pathname === '/' ? 'index.html' : pathname.slice(1);
@@ -157,6 +168,28 @@ export async function createApp({ drafter, dataDir, log = console }) {
     send(res, 200, publicListing(saved));
   }
 
+  async function voiceSession(id, req, res) {
+    const listing = approvedOr404(id);
+    if (!allowVoice(req.socket.remoteAddress ?? 'unknown')) {
+      throw new HttpError(429, 'Too many voice calls. Wait a few minutes and try again.', { code: 'rate_limited' });
+    }
+    let body;
+    try {
+      body = JSON.parse((await readBody(req, 1024)).toString('utf8') || '{}');
+    } catch (err) {
+      if (err instanceof HttpError) throw err;
+      throw new HttpError(400, 'Invalid JSON.');
+    }
+    try {
+      const session = await voice.startSession(listing, body?.lang);
+      // Tokens are single-use and short-lived; never let a cache keep one.
+      send(res, 200, session, { 'cache-control': 'no-store' });
+    } catch (err) {
+      if (!(err instanceof VoiceError)) throw err;
+      throw new HttpError(err.status, VOICE_ERRORS[err.code] ?? 'Voice is unavailable.', { code: err.code });
+    }
+  }
+
   function approvedOr404(id) {
     const l = store.get(id);
     if (!l || l.status !== 'approved') throw new HttpError(404, 'Listing not found.');
@@ -169,9 +202,13 @@ export async function createApp({ drafter, dataDir, log = console }) {
 
     if (m === 'GET' && pathname === '/api/config') return send(res, 200, { mode: drafter.mode });
     if (m === 'POST' && pathname === '/api/drafts') return createDraft(req, res);
+    if (m === 'GET' && pathname === '/api/voice-config') return send(res, 200, { mode: voice.mode });
 
     let match = pathname.match(/^\/api\/listings\/([^/]+)\/approve$/);
     if (match && m === 'POST') return approve(match[1], req, res);
+
+    match = pathname.match(/^\/api\/listings\/([^/]+)\/voice-session$/);
+    if (match && m === 'POST') return voiceSession(match[1], req, res);
 
     match = pathname.match(/^\/api\/listings\/([^/]+)$/);
     if (match && m === 'GET') return send(res, 200, publicListing(approvedOr404(match[1])));

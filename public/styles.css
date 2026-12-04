@@ -122,3 +122,12 @@ textarea { resize: vertical; }
 .facts dt { color: var(--muted); min-width: 92px; }
 .facts dd { margin: 0; font-weight: 600; }
 .features { padding-left: 1.2em; }
+
+/* Ask the Showroom */
+.voice { margin-top: 20px; padding: 14px; border: 1px solid var(--orange); border-radius: var(--radius); background: var(--panel); }
+.voice h3 { margin: 0 0 6px; font-size: 1.1rem; }
+.voice .banner.sample { border-radius: 10px; margin: 8px 0; }
+.btn.danger { background: var(--danger); color: #210000; }
+.voice-status { font-weight: 600; margin: 8px 0 4px; }
+.voice-status[data-state="error"] { color: var(--danger); }
+.voice-caption { color: var(--muted); min-height: 1.5em; margin: 0; }

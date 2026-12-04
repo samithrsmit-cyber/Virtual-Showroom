@@ -17,9 +17,9 @@ export function memoryLog() {
   return { lines, info: push, warn: push, error: push };
 }
 
-export async function startApp(drafter, log = memoryLog()) {
+export async function startApp(drafter, log = memoryLog(), extra = {}) {
   const dataDir = await mkdtemp(join(tmpdir(), 'showroom-'));
-  const server = await createApp({ drafter, dataDir, log });
+  const server = await createApp({ drafter, dataDir, log, ...extra });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
   return {
