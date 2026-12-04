@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Listing · Virtual Showroom</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/listing.js"></script>
+</head>
+<body class="shopper">
+  <header class="top">
+    <span class="logo" aria-hidden="true">🎃</span>
+    <h1>Virtual Showroom</h1>
+  </header>
+  <main>
+    <p id="status" class="loading" aria-live="polite">Loading…</p>
+
+    <article id="listing" hidden>
+      <figure>
+        <img id="photo" class="photo" alt="">
+        <figcaption class="hint small">Original photo from the seller</figcaption>
+      </figure>
+      <p id="sample-note" class="banner sample" hidden>
+        <strong>SAMPLE MODE listing.</strong> The draft text came from a canned example, then the seller edited and approved it.
+      </p>
+      <p id="category" class="eyebrow"></p>
+      <h2 id="title"></h2>
+      <p id="price" class="price"></p>
+
+      <dl class="facts">
+        <div><dt>Material</dt><dd id="material"></dd></div>
+        <div id="dimensions-row" hidden><dt>Dimensions</dt><dd id="dimensions"></dd></div>
+        <div id="colors-row" hidden><dt>Colors</dt><dd id="colors"></dd></div>
+        <div id="condition-row" hidden><dt>Condition</dt><dd id="condition"></dd></div>
+      </dl>
+
+      <p id="description" class="description"></p>
+      <ul id="features" class="features"></ul>
+
+      <p class="hint small">Price and material confirmed by the seller. Description drafted with AI help and approved by the seller.</p>
+    </article>
+  </main>
+</body>
+</html>

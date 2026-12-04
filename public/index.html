@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sell an item · Virtual Showroom</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/seller.js"></script>
+</head>
+<body>
+  <header class="top">
+    <span class="logo" aria-hidden="true">🎃</span>
+    <h1>Virtual Showroom <small>Seller</small></h1>
+  </header>
+
+  <div id="sample-banner" class="banner sample" role="status" hidden>
+    <strong>SAMPLE MODE.</strong> No Gemini key is configured. Drafts are a canned example
+    and do not describe your photo.
+  </div>
+
+  <main>
+    <!-- Step 1: capture -->
+    <section id="step-capture" aria-labelledby="h-capture">
+      <h2 id="h-capture"><span class="step">1</span> Photograph your product</h2>
+      <p class="hint">Use a real photo of the actual item, in good light, filling most of the frame.</p>
+
+      <label class="btn primary big" for="camera-input">📷 Take photo</label>
+      <input id="camera-input" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
+
+      <label class="btn secondary" for="file-input">Upload a photo instead</label>
+      <input id="file-input" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp">
+
+      <p class="hint small">JPEG, PNG, or WebP, up to 10 MB.</p>
+      <p id="capture-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <!-- Loading -->
+    <section id="step-loading" hidden aria-live="polite">
+      <img id="loading-preview" class="photo" alt="Your photo">
+      <p class="loading"><span class="spinner" aria-hidden="true"></span> Drafting from what's visible in your photo…</p>
+    </section>
+
+    <!-- Step 2: review -->
+    <section id="step-review" hidden aria-labelledby="h-review">
+      <h2 id="h-review"><span class="step">2</span> Review and approve</h2>
+      <img id="review-preview" class="photo" alt="Your photo">
+      <p id="draft-source" class="badge"></p>
+      <ul id="warnings" class="warnings"></ul>
+
+      <form id="listing-form" novalidate>
+        <fieldset class="needs-you">
+          <legend>The AI needs your answers</legend>
+          <p class="hint small">These are never guessed from the photo.</p>
+          <ol id="questions" class="questions"></ol>
+
+          <div class="row">
+            <div class="field grow">
+              <label for="price">Price</label>
+              <input id="price" name="price" inputmode="decimal" autocomplete="off" placeholder="e.g. 24.99" required>
+            </div>
+            <div class="field">
+              <label for="currency">Currency</label>
+              <select id="currency" name="currency"></select>
+            </div>
+          </div>
+          <p class="error" data-error-for="price" hidden></p>
+
+          <div class="field">
+            <label for="material">Material</label>
+            <input id="material" name="material" autocomplete="off" placeholder="e.g. stoneware, 100% cotton" required>
+            <p class="error" data-error-for="material" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="dimensions">Dimensions <span class="optional">(optional, measured by you)</span></label>
+            <input id="dimensions" name="dimensions" autocomplete="off" placeholder="e.g. 10 × 8 cm">
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Drafted from the photo <span class="optional">(edit anything)</span></legend>
+          <div class="field">
+            <label for="title">Title</label>
+            <input id="title" name="title" maxlength="120" required>
+            <p class="error" data-error-for="title" hidden></p>
+          </div>
+          <div class="field">
+            <label for="category">Category</label>
+            <input id="category" name="category" maxlength="60">
+          </div>
+          <div class="field">
+            <label for="colors">Colors <span class="optional">(comma separated)</span></label>
+            <input id="colors" name="colors">
+          </div>
+          <div class="field">
+            <label for="visibleFeatures">Visible features <span class="optional">(one per line)</span></label>
+            <textarea id="visibleFeatures" name="visibleFeatures" rows="3"></textarea>
+          </div>
+          <div class="field">
+            <label for="condition">Visible condition</label>
+            <input id="condition" name="condition" maxlength="300" placeholder="e.g. small scratch on base">
+          </div>
+          <div class="field">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="4" maxlength="2000"></textarea>
+          </div>
+        </fieldset>
+
+        <label class="confirm">
+          <input id="confirmed" name="confirmed" type="checkbox">
+          I confirm the price and material are accurate and the photo shows the actual item.
+        </label>
+        <p class="error" data-error-for="confirmed" hidden></p>
+
+        <p id="form-error" class="error" role="alert" hidden></p>
+        <button id="approve-btn" class="btn primary big" type="submit">Approve and publish to showroom</button>
+        <button id="restart-btn" class="btn link" type="button">Start over with a new photo</button>
+      </form>
+    </section>
+
+    <!-- Step 3: done -->
+    <section id="step-done" hidden aria-labelledby="h-done">
+      <h2 id="h-done"><span class="step">3</span> Listing is live</h2>
+      <p>Shoppers can now see your approved listing.</p>
+      <a id="listing-link" class="btn primary big" href="#">View shopper page</a>
+      <button id="another-btn" class="btn secondary" type="button">List another item</button>
+    </section>
+  </main>
+</body>
+</html>
