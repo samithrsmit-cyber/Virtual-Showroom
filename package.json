@@ -1,0 +1,15 @@
+{
+  "name": "virtual-showroom",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI-assisted virtual showroom (Kiroween first cut): photo -> Gemini draft -> seller approval -> shopper page",
+  "type": "module",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "sample": "SAMPLE_MODE=1 node server.js",
+    "test": "node --test test/*.test.js"
+  }
+}
